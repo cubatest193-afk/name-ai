@@ -1,0 +1,6 @@
+{
+  "name": "Gemini API Endpoint",
+  "description": "API Endpoint untuk Gemini Chat, siap deploy ke Vercel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
