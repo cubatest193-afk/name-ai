@@ -75,20 +75,21 @@ async function initGemini(model: string = 'gemini-3-flash') {
 // Gunakan check anti-spam sebelum masuk ke route
 app.use(checkBlockList);
 
-// Endpoint utama untuk chat
-app.post('/api/gemini', apiLimiter, async (req, res) => {
+// Endpoint utama untuk chat (mendukung GET dan POST)
+app.all('/api/gemini', apiLimiter, async (req, res) => {
   try {
-    const { prompt, model } = req.body;
+    const prompt = req.body.prompt || req.query.q;
+    const model = req.body.model || req.query.model;
     
     if (!prompt) {
       return res.status(400).json({ 
         creator: "name_gg", 
         status: false, 
-        error: "Prompt is required in JSON body (e.g. { \"prompt\": \"Halo\", \"model\": \"gemini-3-flash\" })" 
+        error: "Prompt is required in JSON body (e.g. { \"prompt\": \"Halo\" }) or as query parameter (e.g. ?q=Halo)" 
       });
     }
 
-    await initGemini(model);
+    await initGemini(model as string);
 
     // Periksa apakah extended_thinking harus diaktifkan
     const extended_thinking = activeModel === 'gemini-3-thinking';
@@ -131,10 +132,7 @@ app.post('/api/gemini', apiLimiter, async (req, res) => {
 
 // Endpoint fallback untuk cek status
 app.get('/', (req, res) => {
-    res.json({ 
-        creator: "name_gg", 
-        message: "API Endpoint is running. Send POST request to /api/gemini" 
-    });
+    res.send('');
 });
 
 export default app;
