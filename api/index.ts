@@ -3,7 +3,7 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 // @ts-ignore
 import { Gemini } from 'gemini-web-sdk';
-import { scrapeAndCheckProxies } from './scraper';
+import { scrapeAndCheckProxies } from './scraper.js';
 
 const app = express();
 
