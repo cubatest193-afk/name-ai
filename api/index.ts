@@ -3,6 +3,7 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 // @ts-ignore
 import { Gemini } from 'gemini-web-sdk';
+import { scrapeAndCheckProxies } from './scraper';
 
 const app = express();
 
@@ -126,6 +127,25 @@ app.all('/api/gemini', apiLimiter, async (req, res) => {
       creator: "name_gg",
       status: false,
       error: error.message || "Internal server error"
+    });
+  }
+});
+
+// Endpoint untuk mendapatkan proxy yang valid
+app.get('/api/proxy', async (req, res) => {
+  try {
+    const proxies = await scrapeAndCheckProxies(1);
+    res.json({
+      creator: "name_gg",
+      status: true,
+      data: proxies
+    });
+  } catch (error: any) {
+    console.error("Proxy Scraper Error:", error);
+    res.status(500).json({
+      creator: "name_gg",
+      status: false,
+      error: error.message || "Gagal mendapatkan proxy"
     });
   }
 });
