@@ -274,11 +274,32 @@ export async function scrapeAndCheckProxies(limit = 1): Promise<ProxyItem[]> {
     }
   };
 
+  
   const checkers = Array.from({length: CONFIG.CHECK_CONCURRENCY}, () => checkWorker());
   
-  // Wait for either checkers to finish finding limit proxies, or timeout (15s)
-  const timeoutPromise = new Promise(r => setTimeout(() => { stopped = true; r(null); }, 15000));
-  await Promise.race([Promise.all(checkers), timeoutPromise]);
+  await new Promise(resolve => {
+    const interval = setInterval(() => {
+      if (found.length >= limit || stopped) {
+        stopped = true;
+        clearInterval(interval);
+        resolve(null);
+      }
+    }, 50);
+    
+    // Also resolve if all checkers naturally finish
+    Promise.all(checkers).then(() => {
+      clearInterval(interval);
+      resolve(null);
+    });
+    
+    // 15s timeout
+    setTimeout(() => {
+      stopped = true;
+      clearInterval(interval);
+      resolve(null);
+    }, 15000);
+  });
+
   
   stopped = true;
 
